@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Opportunity Risk Checker</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #1d2671, #c33764);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .box {
+            background: white;
+            width: 430px;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d2671;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        textarea {
+            height: 120px;
+            resize: none;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: linear-gradient(135deg, #1d2671, #c33764);
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .result strong {
+            font-size: 18px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .result ul {
+            padding-left: 20px;
+            text-align: left;
+        }
+
+        .result ul li {
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        .safe {
+            background: #e8f8f0;
+            color: #1e7f4f;
+            border-left: 6px solid #1e7f4f;
+        }
+
+        .risk {
+            background: #fdecea;
+            color: #b3261e;
+            border-left: 6px solid #b3261e;
+        }
+
+        .listen-btn {
+            margin-top: 12px;
+            padding: 10px;
+            width: 100%;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>🔍 Opportunity Risk Checker</h1>
+
+    <form method="POST">
+        <input type="text" name="title" placeholder="Opportunity Title" required>
+        <textarea name="description" placeholder="Paste opportunity details here..." required></textarea>
+        <button type="submit">Check Risk</button>
+    </form>
+
+    {% if result %}
+    <div class="result {% if 'Safe' in result %}safe{% else %}risk{% endif %}">
+        <strong id="resultText">{{ result }}</strong>
+
+        <p><b>Reason:</b></p>
+        <ul id="reasonList">
+            {% for reason in reasons %}
+                <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+
+        <button class="listen-btn" onclick="speakReason()">🔊 Listen Explanation</button>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+let isSpeaking = false;
+let speech;
+
+function speakReason() {
+    if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+        document.querySelector(".listen-btn").innerText = "🔊 Listen Explanation";
+        return;
+    }
+
+    let result = document.getElementById("resultText").innerText;
+    let reasons = document.querySelectorAll("#reasonList li");
+
+    let message = result + ". Reasons are. ";
+
+    reasons.forEach(reason => {
+        message += reason.innerText + ". ";
+    });
+
+    speech = new SpeechSynthesisUtterance(message);
+    speech.rate = 0.9;
+    speech.lang = "en-US";
+
+    speech.onend = () => {
+        isSpeaking = false;
+        document.querySelector(".listen-btn").innerText = "🔊 Listen Explanation";
+    };
+
+    window.speechSynthesis.speak(speech);
+    isSpeaking = true;
+    document.querySelector(".listen-btn").innerText = "⏹️ Stop Voice";
+}
+</script>
+
+
+</body>
+</html>
